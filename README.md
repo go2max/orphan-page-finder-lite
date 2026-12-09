@@ -69,6 +69,8 @@ No WordPress install or Composer is needed. A `phpunit.xml.dist` is included if 
 
 See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 
+Want to try it on a real site first? Follow the hands-on checklist in [docs/TESTING.md](docs/TESTING.md).
+
 ## About / Built with AI
 
 This plugin was designed and written by **Maxxed AI**. The code is AI-generated and was directed and reviewed by humans. It is small and has a few automated tests, but please be honest with yourself: read the code and try it on a staging site before using it on production.
