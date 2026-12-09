@@ -1,0 +1,7 @@
+dist/
+*.zip
+vendor/
+.DS_Store
+.idea/
+.vscode/
+*.log
