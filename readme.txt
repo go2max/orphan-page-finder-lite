@@ -1,5 +1,4 @@
 === Orphan Page Finder ===
-Contributors: maxxedai
 Tags: orphan pages, internal links, audit, seo
 Requires at least: 6.2
 Requires PHP: 7.4
