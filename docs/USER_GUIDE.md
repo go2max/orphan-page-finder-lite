@@ -22,4 +22,4 @@ Always check manually first; the plugin only suggests.
 **Tools > Orphan Pages Settings** shows the plugin version and the per-run scan limit (100 published pages).
 
 ## Limits
-Each run checks up to 100 published pages and reads links from up to 500 published items. This keeps scans light.
+Each run checks up to 100 published pages and reads links from up to 500 published items. This keeps scans light. When a cap is reached, the results screen shows a warning.

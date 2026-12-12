@@ -6,11 +6,11 @@
 
 ## Manual install
 1. Download or clone this repository.
-2. Copy the folder into `wp-content/plugins/` so you have `wp-content/plugins/orphan-page-finder/orphan-page-finder.php`.
+2. Copy the folder into `wp-content/plugins/`, for example `wp-content/plugins/orphan-page-finder/orphan-page-finder.php`.
 3. In WordPress, open **Plugins** and activate **Orphan Page Finder**.
 
 ## ZIP install
-Zip the folder (so the zip contains the `orphan-page-finder/` directory), then use **Plugins > Add New > Upload Plugin**.
+Upload the GitHub "Download ZIP" file, or build a clean one from a clone with `git archive --prefix=orphan-page-finder/ -o orphan-page-finder.zip HEAD`, then use **Plugins > Add New > Upload Plugin**.
 
 ## First run
 Open **Tools > Orphan Pages** and press **Scan published pages**.
