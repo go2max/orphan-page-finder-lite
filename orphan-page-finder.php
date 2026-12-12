@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Orphan Page Finder
  * Description: Identify published pages with no detected internal content or menu links.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Author: Maxxed AI
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -21,7 +21,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 // Plugin version. Also used as the stylesheet cache-busting version.
-define( 'OPF_VERSION', '1.1.0' );
+define( 'OPF_VERSION', '1.1.1' );
 
 // Filesystem path and URL of the plugin folder (both end with a slash).
 define( 'OPF_DIR', plugin_dir_path( __FILE__ ) );

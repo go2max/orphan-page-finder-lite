@@ -31,7 +31,7 @@ final class OPF_Core {
 		self::$cfg = wp_parse_args(
 			$cfg,
 			array(
-				'version'    => '1.1.0',
+				'version'    => '1.1.1',
 				'page_limit' => 100,
 				'basename'   => '',
 			)
@@ -154,9 +154,9 @@ final class OPF_Core {
 		// Step 3: links that appear in classic navigation menus.
 		foreach ( wp_get_nav_menus() as $menu ) {
 			foreach ( wp_get_nav_menu_items( $menu->term_id ) ?: array() as $item ) {
-				$path = wp_parse_url( $item->url, PHP_URL_PATH );
-				if ( $path ) {
-					$linked[ untrailingslashit( strtolower( $path ) ) ?: '/' ] = true;
+				$key = OPF_Links::key( $item->url, $host );
+				if ( null !== $key ) {
+					$linked[ $key ] = true;
 				}
 			}
 		}
@@ -166,9 +166,17 @@ final class OPF_Core {
 		$front = (int) get_option( 'page_on_front' );
 		$rows  = array();
 		foreach ( $pages as $page ) {
-			$path = wp_parse_url( get_permalink( $page ), PHP_URL_PATH );
-			$path = untrailingslashit( strtolower( $path ) ) ?: '/';
-			if ( $page->ID !== $front && empty( $linked[ $path ] ) ) {
+			if ( (int) $page->ID === $front ) {
+				continue;
+			}
+			// A page counts as linked if something points at its permalink
+			// or at its plain "?page_id=N" address (which WordPress
+			// redirects to the permalink).
+			$keys = array(
+				OPF_Links::key( get_permalink( $page ), $host ),
+				OPF_Links::key( home_url( '/?page_id=' . $page->ID ), $host ),
+			);
+			if ( ! OPF_Links::any_linked( $keys, $linked ) ) {
 				$rows[] = array(
 					'id'       => (int) $page->ID,
 					'title'    => $page->post_title,
@@ -211,10 +219,29 @@ final class OPF_Core {
 		$o = fopen( 'php://output', 'w' );
 		fputcsv( $o, array( 'Page ID', 'Title', 'URL', 'Modified GMT' ) );
 		foreach ( $d['rows'] as $r ) {
-			fputcsv( $o, array_values( $r ) );
+			fputcsv( $o, self::csv_row( array_values( $r ) ) );
 		}
 		fclose( $o );
 		exit;
+	}
+
+	/**
+	 * Make a row safe to open in a spreadsheet: a cell that starts with
+	 * =, +, -, @, tab or carriage return could be run as a formula by
+	 * Excel or LibreOffice (CSV injection), so it gets a leading quote.
+	 *
+	 * @param array $row Cell values.
+	 * @return array
+	 */
+	public static function csv_row( array $row ) {
+		foreach ( $row as $i => $cell ) {
+			$cell = (string) $cell;
+			if ( '' !== $cell && false !== strpos( "=+-@\t\r", $cell[0] ) ) {
+				$cell = "'" . $cell;
+			}
+			$row[ $i ] = $cell;
+		}
+		return $row;
 	}
 
 	/** Main screen: the Scan button plus the latest results table. */
@@ -235,6 +262,15 @@ final class OPF_Core {
 
 		if ( is_array( $d ) ) {
 			echo '<section class="opf-panel"><h2>' . esc_html( count( $d['rows'] ) ) . ' review candidates</h2>';
+			if ( isset( $d['pages'] ) ) {
+				echo '<p class="description">Checked ' . (int) $d['pages'] . ' published pages.</p>';
+			}
+			if ( isset( $d['pages'], $d['page_limit'] ) && (int) $d['pages'] >= (int) $d['page_limit'] ) {
+				echo '<div class="notice notice-warning inline"><p>The scan reached the ' . (int) $d['page_limit'] . '-page cap. Pages beyond it (by ID) were not checked.</p></div>';
+			}
+			if ( ! empty( $d['source_limit'] ) ) {
+				echo '<div class="notice notice-warning inline"><p>The link-source cap was reached, so links in older content may not have been read. Some candidates may be false positives.</p></div>';
+			}
 			if ( $d['rows'] ) {
 				echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="opf_export">';
 				wp_nonce_field( 'opf_export' );
