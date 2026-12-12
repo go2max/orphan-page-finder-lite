@@ -1,80 +1,91 @@
 # Orphan Page Finder
 
-A gentle, read-only WordPress tool that points out **published pages nothing links to**, so you can decide whether they deserve a link, a redirect, or a retirement.
+[![CI](https://github.com/go2max/orphan-page-finder-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/go2max/orphan-page-finder-lite/actions/workflows/ci.yml)
+[![License: GPL v2+](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
+[![PHP 7.4+](https://img.shields.io/badge/php-7.4%2B-777bb4.svg)](https://www.php.net/)
 
-## Why
+**A read-only WordPress tool that lists published pages nothing links to**, so you can decide whether each one needs a link, a redirect, or retiring. Visitors and search engines can only reach these "orphan" pages by typing the exact address.
 
-Over time, sites collect pages that visitors (and search engines) can only reach by typing the exact address. These "orphan" pages are easy to forget. Orphan Page Finder builds a short review list so you can tidy up, on your own schedule.
+![Scan results: six orphan pages found on a demo site, with an Export CSV button](assets/screenshots/scan-results.png)
+
+<sub>Real screenshot: WordPress 7.2 on PHP 8.3 (WordPress Playground), demo site with 14 published pages. The six listed pages have no links from content or the main menu.</sub>
 
 ## Features
 
-- Scans published pages and lists the ones with no detected internal link.
-- Looks at links inside your published content and in classic navigation menus.
-- Exports the list to CSV.
+- Lists published pages that no post, page or classic navigation menu links to.
+- Matches links sensibly: relative or absolute, `http`/`https`, `www.` or not, trailing slashes, `#anchors`, percent-encoded slugs, and plain `?page_id=N` links.
+- One-click CSV export (safe to open in Excel or LibreOffice).
 - Strictly read-only: it never edits, unpublishes or deletes anything.
-- Nothing leaves your server. No tracking, no external requests.
-- Small and dependency-free.
-
-## Quick start
-
-1. Copy this folder to `wp-content/plugins/orphan-page-finder/` and activate it.
-2. Go to **Tools > Orphan Pages**.
-3. Click **Scan published pages**.
-4. Review the list. Click a title to open it in the editor. Optionally click **Export CSV**.
+- No tracking and no external requests; no dependencies at runtime.
+- Administrators only; every action is nonce-protected.
 
 ## Install
 
-See [docs/INSTALLATION.md](docs/INSTALLATION.md). Requires WordPress 6.2+ and PHP 7.4+.
+**From a ZIP (recommended)**
 
-## Usage walkthrough
+1. Download the [latest code as a ZIP](https://github.com/go2max/orphan-page-finder-lite/archive/refs/heads/main.zip).
+2. In WordPress go to **Plugins > Add New > Upload Plugin**, choose the ZIP, install and activate.
 
-After a scan you see "N review candidates" and a table of Page, URL and Modified GMT. For each page, ask yourself: should something link here? If yes, add a link from a relevant page or menu. If it is outdated, consider a redirect or unpublishing it (by hand, after checking). Details: [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
+**From source**
 
-## How it works
+```bash
+cd wp-content/plugins
+git clone https://github.com/go2max/orphan-page-finder-lite.git orphan-page-finder
+```
 
-1. Fetches up to 100 published pages (the pages to check).
-2. Reads the content of up to 500 published items of public post types and collects every internal link path.
-3. Adds the links from all classic navigation menus.
-4. Reports pages whose path is not in that set (the front page is always skipped).
+Then activate **Orphan Page Finder** under **Plugins**. To build a clean release ZIP from a clone (tests and docs excluded): `git archive --prefix=orphan-page-finder/ -o orphan-page-finder.zip HEAD`.
 
-The result is cached for one hour in a per-user transient. More in [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
+More detail: [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
-## Privacy and safety
+## Usage
 
-- **Reads:** published pages and other public content, classic menus, the front page setting.
-- **Writes:** only a temporary (one hour) cached scan result per user, stored as a transient.
-- **Never:** modifies content, contacts external servers, or collects analytics.
-- Only users who can `manage_options` (administrators) can scan or export, and every action is nonce-protected.
-- Deleting the plugin removes its transients.
+1. Go to **Tools > Orphan Pages** and click **Scan published pages**.
+2. Review the list. Click a title to open it in the editor.
+3. For each page, decide: link to it from a relevant page or menu, redirect it, or unpublish it by hand.
+4. Optionally click **Export CSV** to share the list. Results are cached for one hour, per user.
 
-## Limitations
+How the scan works and what it can't see: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md). Step-by-step guide: [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
 
-- It is a heuristic. Links created at render time (page builders, widgets, JavaScript menus, block-theme navigation) may not be seen, so some results are false positives. Always review manually.
-- Each scan checks at most 100 published pages and reads links from at most 500 published items (a safety cap to keep scans light). On larger sites, later pages are not checked.
-- Only the `page` post type is checked; links in custom fields or excerpts are not read.
+<details>
+<summary>Settings &amp; About screen</summary>
+
+![Settings and About screen showing version and scan limit](assets/screenshots/settings-about.png)
+
+</details>
 
 ## FAQ
 
-See [docs/FAQ.md](docs/FAQ.md).
+**Does it change or delete my pages?** No. The only thing it stores is a temporary (one hour) scan result per user.
 
-## Running the tests
+**Why is a page I know is linked showing up?** Only links stored in post content and classic menus are read. Links added at render time (page builders, widgets, block-theme navigation, JavaScript menus) are not seen, so treat results as candidates to review.
+
+**How many pages does it check?** Up to 100 published pages per scan, reading links from up to 500 published items. The results screen tells you when a cap was reached.
+
+**What happens on uninstall?** Its cached scan results are removed. Nothing else is stored.
+
+More: [docs/FAQ.md](docs/FAQ.md).
+
+## Requirements
+
+- WordPress 6.2 or newer
+- PHP 7.4 or newer (CI runs on 7.4, 8.1 and 8.3)
+
+## Development
 
 ```bash
-php tests/run.php
+composer install
+vendor/bin/phpunit
+composer lint        # php -l on every PHP file
 ```
 
-No WordPress install or Composer is needed. A `phpunit.xml.dist` is included if you prefer PHPUnit.
+The unit tests need no WordPress install. For a hands-on check on a real site, use [docs/TESTING.md](docs/TESTING.md).
 
 ## Contributing
 
-See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
+Issues and pull requests are welcome. Keep the plugin read-only and free of external requests, and add a test with every fix. See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 
-Want to try it on a real site first? Follow the hands-on checklist in [docs/TESTING.md](docs/TESTING.md).
-
-## About / Built with AI
-
-This plugin was designed and written by **Maxxed AI**. The code is AI-generated and was directed and reviewed by humans. It is small and has a few automated tests, but please be honest with yourself: read the code and try it on a staging site before using it on production.
+The code is AI-generated and human-reviewed; try it on a staging site before production.
 
 ## License
 
-GPL-2.0-or-later. See [LICENSE](LICENSE).
+[GPL-2.0-or-later](LICENSE).

@@ -7,7 +7,7 @@ uninstall.php                 Removes cached scan transients on delete
 includes/class-opf-core.php   Menus, scan, CSV export, screens
 includes/class-opf-links.php  Pulls internal link paths out of HTML
 assets/admin.css              Small admin styling
-tests/                        Plain-PHP tests (+ phpunit.xml.dist)
+tests/                        PHPUnit tests (no WordPress needed)
 ```
 
 ## Data flow
@@ -15,13 +15,17 @@ tests/                        Plain-PHP tests (+ phpunit.xml.dist)
 2. `OPF_Core::scan()` checks `manage_options` and the nonce.
 3. Target pages: `get_posts` for published `page` posts, up to `page_limit` (100), ordered by ID.
 4. Source content: published posts of all public post types, IDs only, up to `max(500, page_limit * 2)`. For each, `OPF_Links::paths()` extracts internal link paths from `post_content`.
-5. Menus: every item of every classic nav menu adds its path.
-6. Compare: each target page's permalink path (lowercased, no trailing slash) is checked against the linked set. The front page (`page_on_front`) is skipped.
+5. Menus: every item of every classic nav menu adds its key.
+6. Compare: each target page's permalink, and its plain `/?page_id=N` address, are normalised the same way and checked against the linked set. The front page (`page_on_front`) is skipped.
 7. Result saved to transient `opf_results_<user_id>` for one hour; redirect to the results screen.
-8. Export reads that same transient and streams a CSV.
+8. Export reads that same transient and streams a CSV. Cells starting with `=`, `+`, `-` or `@` are prefixed with `'` so spreadsheets do not run them as formulas.
 
 ## Link normalisation
-Paths are lowercased, trailing slash removed, and "/" is used for the root. Links to other hosts are ignored.
+`OPF_Links::key()` turns every URL (links, menu items, permalinks) into a key:
+- path is URL-decoded, lowercased, trailing slash removed; "/" for the root;
+- `#fragment` and unrelated query strings are dropped, but `page_id`, `p` and `pagename` are kept so plain permalinks (`/?page_id=12`) stay distinct;
+- `www.example.com` and `example.com` count as the same site; other hosts are ignored;
+- `mailto:`, `tel:`, `javascript:` and bare `#anchor` links are ignored.
 
 ## Options, hooks, storage
 - Options: none.

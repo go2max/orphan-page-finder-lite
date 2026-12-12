@@ -5,3 +5,5 @@ vendor/
 .idea/
 .vscode/
 *.log
+composer.lock
+.phpunit.result.cache
